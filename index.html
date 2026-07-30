@@ -141,6 +141,17 @@
     line-height: 1.25;
   }
 
+  .cell .result .name a,
+  .cell .result .answer a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+  }
+  .cell .result .name a:hover,
+  .cell .result .answer a:hover {
+    text-decoration-style: solid;
+  }
+
   .cell .result .verdict {
     font-family: courier;
     font-size: 11px;
@@ -231,6 +242,13 @@
     margin-bottom: 10px;
   }
 
+  .results-total {
+    font-family: courier;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
   .copy-btn {
     font-family: courier;
     font-size: 12px;
@@ -270,30 +288,40 @@
 
   <div class="results-title">Share your results</div>
   <div class="results-grid" id="resultsGrid"></div>
+  <div class="results-total" id="resultsTotal"></div>
   <button class="copy-btn" id="copyBtn">Copy Results</button>
 
 </div>
 
+<script src="puzzles.js"></script>
 <script>
-  // ---- Puzzle data ----
-  // Each clue carries its own Scryfall query fragment. A guess is correct
-  // if the resolved card matches (row query) AND (column query) on Scryfall.
-  const rowClues = [
-    { label: 't:elf', sub: '', query: 't:elf' },
-    { label: 'o:counter', sub: 'o:target  o:spell', query: 'o:counter o:target o:spell' }
-  ];
-  const colClues = [
-    { label: 'mv=1', sub: '', query: 'mv=1' },
-    { label: 'e:lea', sub: '', query: 'e:lea' }
-  ];
+  // ---- Select today's puzzle ----
+  // Puzzle #1 goes live on PUZZLE_START_DATE (from puzzles.js), and a new
+  // puzzle unlocks every calendar day after that. If more days have passed
+  // than there are puzzles defined, we just keep showing the most recent
+  // one rather than breaking.
+  function daysSinceStart(startDateStr){
+    const start = new Date(startDateStr + 'T00:00:00');
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startLocal = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    return Math.round((today - startLocal) / 86400000);
+  }
+
+  const puzzleIndex = Math.max(0, Math.min(PUZZLES.length - 1, daysSinceStart(PUZZLE_START_DATE)));
+  const puzzle = PUZZLES[puzzleIndex];
+  const puzzleNumber = puzzleIndex + 1;
+
+  const rowClues = puzzle.rowClues;
+  const colClues = puzzle.colClues;
 
   // "example" is just what's shown if a guess turns out wrong -- it is NOT
   // the only accepted answer. Correctness is checked live against Scryfall.
   const cells = [
-    { row:0, col:0, example: 'Elvish Mystic' },
-    { row:0, col:1, example: 'Elvish Archers' },
-    { row:1, col:0, example: 'Spell Pierce' },
-    { row:1, col:1, example: 'Counterspell' }
+    { row:0, col:0, example: puzzle.examples[0] },
+    { row:0, col:1, example: puzzle.examples[1] },
+    { row:1, col:0, example: puzzle.examples[2] },
+    { row:1, col:1, example: puzzle.examples[3] }
   ];
 
   const SCRYFALL_NAMED = 'https://api.scryfall.com/cards/named?fuzzy=';
@@ -386,12 +414,13 @@
 
   let solved = 0, answered = 0;
   const cellResults = [null, null, null, null]; // index = row*2 + col
+  const cellScores = [null, null, null, null];  // index = row*2 + col, { rank, total } for correct cells
   const dateLine = document.getElementById('dateLine');
   const resultsBox = document.getElementById('resultsBox');
   const resultsGrid = document.getElementById('resultsGrid');
   const copyBtn = document.getElementById('copyBtn');
   const todayStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
-  dateLine.textContent = `${todayStr} · Puzzle: 1`;
+  dateLine.textContent = `${todayStr} · Puzzle: ${puzzleNumber}`;
 
   function updateStatus(){
     if(answered === 4){
@@ -405,7 +434,16 @@
     const line2 = emoji(cellResults[2]) + emoji(cellResults[3]);
     resultsGrid.innerHTML = `<div>${line1}</div><div>${line2}</div>`;
 
-    const shareText = `2/2 for 2 #1\n${line1}\n${line2}\n${solved}/4 solved`;
+    let sumRank = 0, sumTotal = 0;
+    cellScores.forEach(s => {
+      if(s){ sumRank += s.rank; sumTotal += s.total; }
+    });
+    const totalLine = sumTotal > 0 ? `Total: ${sumRank}/${sumTotal}` : 'Total: —';
+
+    const resultsTotal = document.getElementById('resultsTotal');
+    resultsTotal.textContent = totalLine;
+
+    const shareText = `2/2 for 2 #${puzzleNumber}\n${line1}\n${line2}\n${solved}/4 solved\n${totalLine}`;
     copyBtn.dataset.shareText = shareText;
     resultsBox.style.display = 'block';
   }
@@ -525,6 +563,11 @@
     input.addEventListener('click', e => e.stopPropagation());
   }
 
+  function scryfallBrowseUrl(rowQuery, colQuery){
+    const query = `(${rowQuery}) (${colQuery})`;
+    return `https://scryfall.com/search?q=${encodeURIComponent(query)}&order=name`;
+  }
+
   async function resolveGuess(cellEl, data, rawGuess){
     const rowQuery = rowClues[data.row].query;
     const colQuery = colClues[data.col].query;
@@ -577,13 +620,14 @@
     const isCorrect = result.status === 'correct';
     cellEl.classList.add('locked');
     cellEl.classList.add(isCorrect ? 'correct' : 'wrong');
+    const browseUrl = scryfallBrowseUrl(rowQuery, colQuery);
 
     if(!isCorrect){
       cellEl.innerHTML = `
         <div class="result">
           <div class="name">${capitalize(rawGuess)}</div>
           <div class="verdict">Wrong</div>
-          <div class="answer">e.g. ${data.example}</div>
+          <div class="answer">e.g. <a href="${browseUrl}" target="_blank" rel="noopener">${data.example}</a></div>
         </div>
       `;
       answered++;
@@ -595,7 +639,7 @@
     // Correct -- show the card immediately, then fill in the score once computed.
     cellEl.innerHTML = `
       <div class="result">
-        <div class="name">${result.name}</div>
+        <div class="name"><a href="${browseUrl}" target="_blank" rel="noopener">${result.name}</a></div>
         <div class="verdict">Correct</div>
         <div class="score">scoring…</div>
       </div>
@@ -614,6 +658,10 @@
       scoreEl.textContent = (rankInfo && rankInfo.rank)
         ? `${rankInfo.rank}/${rankInfo.total}`
         : 'score unavailable';
+    }
+
+    if(rankInfo && rankInfo.rank){
+      cellScores[data.row * 2 + data.col] = { rank: rankInfo.rank, total: rankInfo.total };
     }
 
     answered++;
