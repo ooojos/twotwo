@@ -75,6 +75,17 @@ const PUZZLES = [
       { label: 'f:standard', sub: '', query: 'f:standard' }
     ],
     examples: ['Avenger of Zendikar', 'Abhorrent Oculus', 'Birthing Pod', 'Agathas Soul Cauldron']
+  },
+  // ---------------- Puzzle #3 (example — edit or remove) ----------------
+  {
+    rowClues: [
+      { label: 'c:wubrg', sub: '', query: 'c:wubrg' },
+      { label: 'mv>8', sub: '', query: 'mv>8' }
+    ],
+    colClues: [
+      { label: 't:legendary', sub: '', query: 't:legendary' },
+      { label: '-t:creature', sub: '', query: '-t:creature' }
+    ],
+    examples: ['Atogatog', 'Begin the Invasion', 'Brisela, Voice of Nightmares', 'Blasphemous Act']
   }
-
 ];
