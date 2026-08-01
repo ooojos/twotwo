@@ -79,6 +79,13 @@
     line-height: 1.4;
   }
 
+  .clue .clue-sub {
+    font-style: italic;
+    font-size: 11px;
+    color: #555;
+    font-weight: normal;
+  }
+
   .clue.col-clue {
     align-items: center;
     text-align: center;
@@ -408,13 +415,13 @@
   colClues.forEach(c => {
     const el = document.createElement('div');
     el.className = 'clue col-clue';
-    el.innerHTML = `<span>${c.label}</span>${c.sub ? `<span>${c.sub}</span>` : ''}`;
+    el.innerHTML = `<span>${c.label}</span>${c.sub ? `<span class="clue-sub">${c.sub}</span>` : ''}`;
     board.appendChild(el);
   });
 
   let solved = 0, answered = 0;
   const cellResults = [null, null, null, null]; // index = row*2 + col
-  const cellScores = [null, null, null, null];  // index = row*2 + col, { rank, total } for correct cells
+  const cellScores = [0, 0, 0, 0];  // index = row*2 + col, percentage (0 for wrong/unanswered)
   const dateLine = document.getElementById('dateLine');
   const resultsBox = document.getElementById('resultsBox');
   const resultsGrid = document.getElementById('resultsGrid');
@@ -434,16 +441,13 @@
     const line2 = emoji(cellResults[2]) + emoji(cellResults[3]);
     resultsGrid.innerHTML = `<div>${line1}</div><div>${line2}</div>`;
 
-    let sumRank = 0, sumTotal = 0;
-    cellScores.forEach(s => {
-      if(s){ sumRank += s.rank; sumTotal += s.total; }
-    });
-    const totalLine = sumTotal > 0 ? `Total: ${sumRank}/${sumTotal}` : 'Total: —';
+    const avgPercent = Math.round(cellScores.reduce((a, b) => a + b, 0) / 4);
+    const totalLine = `Score: ${avgPercent}%`;
 
     const resultsTotal = document.getElementById('resultsTotal');
     resultsTotal.textContent = totalLine;
 
-    const shareText = `2/2 for 2 #${puzzleNumber}\n${line1}\n${line2}\n${solved}/4 solved\n${totalLine}`;
+    const shareText = `2/2 for 2 #${puzzleNumber}\n${line1}\n${line2}\n${totalLine}`;
     copyBtn.dataset.shareText = shareText;
     resultsBox.style.display = 'block';
   }
@@ -495,7 +499,7 @@
     // row label
     const label = document.createElement('div');
     label.className = 'clue row-clue';
-    label.innerHTML = `<span>${rowClue.label}</span>${rowClue.sub ? `<span>${rowClue.sub}</span>` : ''}`;
+    label.innerHTML = `<span>${rowClue.label}</span>${rowClue.sub ? `<span class="clue-sub">${rowClue.sub}</span>` : ''}`;
     board.appendChild(label);
 
     colClues.forEach((c, colIdx) => {
@@ -647,26 +651,29 @@
 
     const rankInfo = await getAlphabeticalRank(result.name, rowQuery, colQuery);
     const scoreEl = cellEl.querySelector('.score');
-    const isTop10 = !!(rankInfo && rankInfo.rank && rankInfo.rank <= 10);
 
-    if(!isTop10){
+    let percent = null;
+    if(rankInfo && rankInfo.rank && rankInfo.total){
+      // 100% = alphabetically first (best), scaling down from there.
+      percent = Math.round(((rankInfo.total - rankInfo.rank + 1) / rankInfo.total) * 100);
+    }
+
+    const isTopTenPercent = percent !== null && percent >= 90;
+
+    if(!isTopTenPercent){
       cellEl.classList.remove('correct');
       cellEl.classList.add('amber');
     }
 
     if(scoreEl){
-      scoreEl.textContent = (rankInfo && rankInfo.rank)
-        ? `${rankInfo.rank}/${rankInfo.total}`
-        : 'score unavailable';
+      scoreEl.textContent = (percent !== null) ? `${percent}%` : 'score unavailable';
     }
 
-    if(rankInfo && rankInfo.rank){
-      cellScores[data.row * 2 + data.col] = { rank: rankInfo.rank, total: rankInfo.total };
-    }
+    cellScores[data.row * 2 + data.col] = percent !== null ? percent : 0;
 
     answered++;
     solved++;
-    cellResults[data.row * 2 + data.col] = isTop10 ? 'correct' : 'amber';
+    cellResults[data.row * 2 + data.col] = isTopTenPercent ? 'correct' : 'amber';
     updateStatus();
   }
 

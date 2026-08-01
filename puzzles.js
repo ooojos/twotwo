@@ -87,5 +87,30 @@ const PUZZLES = [
       { label: '-t:creature', sub: '', query: '-t:creature' }
     ],
     examples: ['Atogatog', 'Begin the Invasion', 'Brisela, Voice of Nightmares', 'Blasphemous Act']
+  },
+  // ---------------- Puzzle #4 (example — edit or remove) ----------------
+  {
+    rowClues: [
+      { label: 't:aura', sub: 'An aura', query: 't:aura' },
+      { label: 't:enchantment -t:aura', sub: 'A non-aura enchantment', query: 't:enchantment -t:aura' }
+    ],
+    colClues: [
+      { label: 'o:enters', sub: 'Oracle text contains "enters"', query: 'o:enters' },
+      { label: 'c:b r:r', sub: 'Black Rare', query: 'c:b r:r' }
+    ],
+    examples: ['Bind the Monsters', 'Animate Dead', 'Balls of Fire', 'Bitterblossom']
+  },
+  //   Puzzle 5
+  {
+    rowClues: [
+      { label: 't:aura', sub: 'An aura', query: 't:aura' },
+      { label: 't:enchantment -t:aura', sub: 'A non-aura enchantment', query: 't:enchantment -t:aura' }
+    ],
+    colClues: [
+      { label: 'o:enters', sub: 'Oracle text contains "enters"', query: 'o:enters' },
+      { label: 'c:b r:r', sub: 'Black Rare', query: 'c:b r:r' }
+    ],
+    examples: ['Bind the Monsters', 'Animate Dead', 'Balls of Fire', 'Bitterblossom']
   }
+
 ];
