@@ -103,14 +103,26 @@ const PUZZLES = [
   //   Puzzle 5
   {
     rowClues: [
-      { label: 't:aura', sub: 'An aura', query: 't:aura' },
-      { label: 't:enchantment -t:aura', sub: 'A non-aura enchantment', query: 't:enchantment -t:aura' }
+      { label: 'c:m', sub: 'A gold card', query: 'c:m' },
+      { label: 'o:counter', sub: 'text contains "counter"', query: 'o:counter' }
     ],
     colClues: [
-      { label: 'o:enters', sub: 'Oracle text contains "enters"', query: 'o:enters' },
-      { label: 'c:b r:r', sub: 'Black Rare', query: 'c:b r:r' }
+      { label: 'pow=0', sub: '0 power', query: 'pow=0' },
+      { label: 'pow>=10 pow<=14', sub: 'big (but not too big) power', query: 'pow>=10 pow <=14' }
     ],
-    examples: ['Bind the Monsters', 'Animate Dead', 'Balls of Fire', 'Bitterblossom']
+    examples: ['Apocalypse Kydra', 'Doomgape', 'Arcbound Crusher', 'Kozilek, The great Distortion']
+  },
+  //   Puzzle 6
+  {
+    rowClues: [
+      { label: 'c:m', sub: 'A gold card', query: 'c:m' },
+      { label: 'o:counter', sub: 'text contains "counter"', query: 'o:counter' }
+    ],
+    colClues: [
+      { label: 'pow=0', sub: '0 power', query: 'pow=0' },
+      { label: 'pow>=10 pow<=14', sub: 'big (but not too big) power', query: 'pow>=10 pow <=14' }
+    ],
+    examples: ['Apocalypse Kydra', 'Doomgape', 'Arcbound Crusher', 'Kozilek, The great Distortion']
   }
 
 ];
