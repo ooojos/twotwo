@@ -108,7 +108,7 @@ const PUZZLES = [
     ],
     colClues: [
       { label: 'pow=0', sub: '0 power', query: 'pow=0' },
-      { label: 'pow>=10 pow<=14', sub: 'big (but not too big) power', query: 'pow>=10 pow <=14' }
+      { label: 'pow>=10 pow<=14', sub: 'big (but not too big) power', query: 'pow>=10 pow<=14' }
     ],
     examples: ['Apocalypse Kydra', 'Doomgape', 'Arcbound Crusher', 'Kozilek, The great Distortion']
   },
