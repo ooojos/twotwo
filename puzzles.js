@@ -108,21 +108,21 @@ const PUZZLES = [
     ],
     colClues: [
       { label: 'pow=0', sub: '0 power', query: 'pow=0' },
-      { label: 'pow>=10 pow<=14', sub: 'big (but not too big) power', query: 'pow>=10 pow<=14' }
+      { label: 'pow>=10 pow<=14', sub: 'big (but not too big) power', query: 'pow>=10 pow <=14' }
     ],
     examples: ['Apocalypse Kydra', 'Doomgape', 'Arcbound Crusher', 'Kozilek, The great Distortion']
   },
-  //   Puzzle 6
+  //   Puzzle 7
   {
     rowClues: [
-      { label: 'c:m', sub: 'A gold card', query: 'c:m' },
-      { label: 'o:counter', sub: 'text contains "counter"', query: 'o:counter' }
+      { label: 'c:w', sub: 'A white card', query: 'c:w' },
+      { label: 'o:flying', sub: 'text contains flying', query: 'o:flying' }
     ],
     colClues: [
-      { label: 'pow=0', sub: '0 power', query: 'pow=0' },
-      { label: 'pow>=10 pow<=14', sub: 'big (but not too big) power', query: 'pow>=10 pow<=14' }
+      { label: '(t:zombie or t:merfolk)', sub: 'A zombie or merfolk', query: '(t:zombie or t:merfolk)' },
+      { label: '(t:beast or t:viashino or t:goblin)', sub: '', query: '(t:beast or t:viashino or t:goblin)' }
     ],
-    examples: ['Apocalypse Kydra', 'Doomgape', 'Arcbound Crusher', 'Kozilek, The great Distortion']
+    examples: ['', '', '', '']
   }
 
 ];

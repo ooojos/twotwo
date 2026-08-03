@@ -266,6 +266,37 @@
   }
   .copy-btn:hover { background: #a8d8ea; }
 
+  .archive-box {
+    width: 400px;
+    padding: 14px;
+  }
+
+  .archive-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .archive-btn {
+    font-family: courier;
+    font-size: 12px;
+    background: white;
+    border: 1px solid black;
+    padding: 5px 9px;
+    cursor: pointer;
+    min-width: 42px;
+  }
+
+  .archive-btn:hover { background: #eef8fc; }
+
+  .archive-btn.active {
+    background: lightblue;
+    font-weight: bold;
+    border: 2px double black;
+    cursor: default;
+  }
+
   @media (max-width: 460px) {
     .board-wrap {
       grid-template-columns: 96px 96px 96px;
@@ -300,6 +331,13 @@
 
 </div>
 
+<div class="box archive-box">
+
+  <div class="results-title">Play a previous puzzle</div>
+  <div class="archive-list" id="archiveList"></div>
+
+</div>
+
 <script src="puzzles.js"></script>
 <script>
   // ---- Select today's puzzle ----
@@ -315,21 +353,20 @@
     return Math.round((today - startLocal) / 86400000);
   }
 
-  const puzzleIndex = Math.max(0, Math.min(PUZZLES.length - 1, daysSinceStart(PUZZLE_START_DATE)));
-  const puzzle = PUZZLES[puzzleIndex];
-  const puzzleNumber = puzzleIndex + 1;
+  const todaysPuzzleIndex = Math.max(0, Math.min(PUZZLES.length - 1, daysSinceStart(PUZZLE_START_DATE)));
 
-  const rowClues = puzzle.rowClues;
-  const colClues = puzzle.colClues;
+  function addDays(dateStr, days){
+    const d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+  function formatDate(d){
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  }
 
-  // "example" is just what's shown if a guess turns out wrong -- it is NOT
-  // the only accepted answer. Correctness is checked live against Scryfall.
-  const cells = [
-    { row:0, col:0, example: puzzle.examples[0] },
-    { row:0, col:1, example: puzzle.examples[1] },
-    { row:1, col:0, example: puzzle.examples[2] },
-    { row:1, col:1, example: puzzle.examples[3] }
-  ];
+  // Mutable "currently displayed puzzle" state -- reassigned by loadPuzzle()
+  let puzzleIndex, puzzle, rowClues, colClues, cells;
+  let solved, answered, cellResults, cellScores;
 
   const SCRYFALL_NAMED = 'https://api.scryfall.com/cards/named?fuzzy=';
   const SCRYFALL_SEARCH = 'https://api.scryfall.com/cards/search?q=';
@@ -405,29 +442,77 @@
   }
 
   const board = document.getElementById('board');
-
-  // corner
-  const corner = document.createElement('div');
-  corner.className = 'corner';
-  board.appendChild(corner);
-
-  // column headers
-  colClues.forEach(c => {
-    const el = document.createElement('div');
-    el.className = 'clue col-clue';
-    el.innerHTML = `<span>${c.label}</span>${c.sub ? `<span class="clue-sub">${c.sub}</span>` : ''}`;
-    board.appendChild(el);
-  });
-
-  let solved = 0, answered = 0;
-  const cellResults = [null, null, null, null]; // index = row*2 + col
-  const cellScores = [0, 0, 0, 0];  // index = row*2 + col, percentage (0 for wrong/unanswered)
   const dateLine = document.getElementById('dateLine');
   const resultsBox = document.getElementById('resultsBox');
   const resultsGrid = document.getElementById('resultsGrid');
   const copyBtn = document.getElementById('copyBtn');
+  const archiveList = document.getElementById('archiveList');
   const todayStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
-  dateLine.textContent = `${todayStr} · Puzzle: ${puzzleNumber}`;
+
+  function loadPuzzle(index){
+    puzzleIndex = index;
+    puzzle = PUZZLES[index];
+    rowClues = puzzle.rowClues;
+    colClues = puzzle.colClues;
+
+    // "example" is just what's shown if a guess turns out wrong -- it is
+    // NOT the only accepted answer. Correctness is checked live against Scryfall.
+    cells = [
+      { row:0, col:0, example: puzzle.examples[0] },
+      { row:0, col:1, example: puzzle.examples[1] },
+      { row:1, col:0, example: puzzle.examples[2] },
+      { row:1, col:1, example: puzzle.examples[3] }
+    ];
+
+    solved = 0;
+    answered = 0;
+    cellResults = [null, null, null, null]; // index = row*2 + col
+    cellScores = [0, 0, 0, 0];              // index = row*2 + col, percentage
+
+    resultsBox.style.display = 'none';
+
+    const isToday = index === todaysPuzzleIndex;
+    const puzzleNum = index + 1;
+    dateLine.textContent = isToday
+      ? `${todayStr} · Puzzle: ${puzzleNum}`
+      : `${formatDate(addDays(PUZZLE_START_DATE, index))} · Puzzle: ${puzzleNum} (archive)`;
+
+    buildBoard();
+    renderArchiveList();
+  }
+
+  function buildBoard(){
+    board.innerHTML = '';
+
+    // corner
+    const corner = document.createElement('div');
+    corner.className = 'corner';
+    board.appendChild(corner);
+
+    // column headers
+    colClues.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'clue col-clue';
+      el.innerHTML = `<span>${c.label}</span>${c.sub ? `<span class="clue-sub">${c.sub}</span>` : ''}`;
+      board.appendChild(el);
+    });
+
+    makeCell(0);
+    makeCell(1);
+  }
+
+  function renderArchiveList(){
+    archiveList.innerHTML = '';
+    for(let i = 0; i <= todaysPuzzleIndex; i++){
+      const btn = document.createElement('button');
+      btn.className = 'archive-btn' + (i === puzzleIndex ? ' active' : '');
+      btn.textContent = `#${i + 1}`;
+      if(i !== puzzleIndex){
+        btn.addEventListener('click', () => loadPuzzle(i));
+      }
+      archiveList.appendChild(btn);
+    }
+  }
 
   function updateStatus(){
     if(answered === 4){
@@ -447,7 +532,7 @@
     const resultsTotal = document.getElementById('resultsTotal');
     resultsTotal.textContent = totalLine;
 
-    const shareText = `2/2 for 2 #${puzzleNumber}\n${line1}\n${line2}\n${totalLine}`;
+    const shareText = `2/2 for 2 #${puzzleIndex + 1}\n${line1}\n${line2}\n${totalLine}`;
     copyBtn.dataset.shareText = shareText;
     resultsBox.style.display = 'block';
   }
@@ -511,9 +596,6 @@
       board.appendChild(cellEl);
     });
   }
-
-  makeCell(0);
-  makeCell(1);
 
   function openGuess(cellEl, data){
     if(cellEl.classList.contains('locked')) return;
@@ -680,6 +762,8 @@
   function capitalize(s){
     return s.replace(/\w\S*/g, t => t.charAt(0).toUpperCase() + t.substring(1));
   }
+
+  loadPuzzle(todaysPuzzleIndex);
 
 </script>
 </body>
