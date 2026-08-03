@@ -115,14 +115,14 @@ const PUZZLES = [
   //   Puzzle 7
   {
     rowClues: [
-      { label: 'c:w', sub: 'A white card', query: 'c:w' },
+      { label: 'c:w', sub: 'A white card (can be gold)', query: 'c:w' },
       { label: 'o:flying', sub: 'text contains flying', query: 'o:flying' }
     ],
     colClues: [
       { label: '(t:zombie or t:merfolk)', sub: 'A zombie or merfolk', query: '(t:zombie or t:merfolk)' },
       { label: '(t:beast or t:viashino or t:goblin)', sub: '', query: '(t:beast or t:viashino or t:goblin)' }
     ],
-    examples: ['', '', '', '']
+    examples: ['Corpse Knight', 'Ankle Shanker', 'Bladewing the Risen', 'Broodstar']
   }
 
 ];
